@@ -102,7 +102,6 @@ class BoxService:
                 display_options.extend(library_display_options)
             except Exception:
                 pass
-
         profile = BoxUserProfile.from_sources(
             dict(stranger_info),
             dict(member_info),
