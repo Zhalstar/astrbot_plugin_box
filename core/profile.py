@@ -57,7 +57,6 @@ class BoxUserProfile:
         "reg_time": "注册时间",
         "login_days": "登录天数",
         "long_nick": "签名",
-
         "names": "姓名",
         "phone_numbers": "号码",
         "id_numbers": "身份证",
@@ -226,22 +225,22 @@ class BoxUserProfile:
 
     def to_display_lines(
         self,
-        display_options: list[str],
+        display_fields: list[str],
         desensitize: bool = False,
     ) -> list[str]:
         """Format enabled profile fields for display.
 
         Args:
-            display_options: Enabled field labels or keys.
-            desensitize_library: Whether to mask sensitive library values.
+            display_fields: Enabled profile field keys.
+            desensitize: Whether to mask sensitive library values.
 
         Returns:
-            Display lines in configured order.
+            Display lines in profile field order.
         """
-        enabled_options = set(display_options)
+        enabled_fields = set(display_fields)
         lines: list[str] = []
         for key, label in self.FIELD_LABELS.items():
-            if key not in enabled_options and label not in enabled_options:
+            if key not in enabled_fields:
                 continue
             lines.extend(self._format_field(key, label, desensitize))
         return lines
@@ -365,9 +364,7 @@ class BoxUserProfile:
                     return []
                 try:
                     timestamp = int(float(self.last_sent_time))
-                    value = datetime.fromtimestamp(timestamp).strftime(
-                        "%Y-%m-%d %H:%M"
-                    )
+                    value = datetime.fromtimestamp(timestamp).strftime("%Y-%m-%d %H:%M")
                 except (TypeError, ValueError, OSError, OverflowError):
                     return []
                 return [f"{label}：{value}"]

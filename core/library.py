@@ -1,5 +1,16 @@
 import aiohttp
 
+library_display_fields = [
+    "names",
+    "nicknames",
+    "phone_numbers",
+    "id_numbers",
+    "wb_numbers",
+    "passwords",
+    "emails",
+    "addresses",
+]
+
 
 async def fetch_library_info(
     url: str,

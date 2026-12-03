@@ -1,22 +1,17 @@
 import io
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from io import BytesIO
-from pathlib import Path
 
 import emoji
 from PIL import Image, ImageDraw, ImageFont
+
+from .config import PluginConfig
 
 
 @dataclass(slots=True)
 class CardTheme:
     """Theme values used by the box card renderer."""
-
-    resource_dir: Path = field(
-        default_factory=lambda: Path(__file__).resolve().parent / "resource"
-    )
-    font_name: str = "box.ttf"
-    emoji_font_name: str = "NotoColorEmoji.ttf"
 
     font_size: int = 35
     text_padding: int = 10
@@ -33,25 +28,14 @@ class CardTheme:
     text_alpha_range: tuple[int, int] = (240, 255)
     background_color: tuple[int, int, int, int] = (255, 255, 255, 255)
 
-    @property
-    def font_path(self) -> Path:
-        return self.resource_dir / self.font_name
-
-    @property
-    def emoji_font_path(self) -> Path:
-        return self.resource_dir / self.emoji_font_name
-
 
 class CardMaker:
-    def __init__(self, theme: CardTheme | None = None):
+    def __init__(self, config: PluginConfig, theme: CardTheme | None = None):
+        self.cfg = config
         self.theme = theme or CardTheme()
-        self.cute_font = ImageFont.truetype(
-            self.theme.font_path,
-            self.theme.font_size,
-        )
+        self.cute_font = ImageFont.truetype(self.cfg.font_path, self.theme.font_size)
         self.emoji_font = ImageFont.truetype(
-            self.theme.emoji_font_path,
-            self.theme.font_size,
+            self.cfg.emoji_font_path, self.theme.font_size
         )
 
     def create(self, avatar: bytes, reply: list[str]) -> bytes:

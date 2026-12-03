@@ -9,7 +9,10 @@ from typing import Any, Union, get_args, get_origin, get_type_hints
 from astrbot.api import logger
 from astrbot.core.config.astrbot_config import AstrBotConfig
 from astrbot.core.star.context import Context
-from astrbot.core.utils.astrbot_path import get_astrbot_temp_path
+from astrbot.core.utils.astrbot_path import (
+    get_astrbot_plugin_path,
+    get_astrbot_temp_path,
+)
 
 
 class ConfigNode:
@@ -97,7 +100,7 @@ class PluginConfig(ConfigNode):
     only_admin: bool
     protect_ids: list[str]
     autobox: AutoBoxConfig
-    display_options: list[str]
+    display_fields: list[str]
     recall_time: int
     desensitize: bool
     mystery_url: str
@@ -108,8 +111,12 @@ class PluginConfig(ConfigNode):
     def __init__(self, cfg: AstrBotConfig, context: Context):
         super().__init__(cfg)
         self.context = context
-        self.admins_id: list[str] = context.get_config().get("admins_id", [])
-        self.temp_dir = Path(get_astrbot_temp_path()) / self._plugin_name / "box_cards"
+        self.admins_id = list(context.get_config().get("admins_id", []))
+        self.plugin_dir = Path(get_astrbot_plugin_path()) / self._plugin_name
+        self.fonts_dir = self.plugin_dir / "fonts"
+        self.font_path = self.fonts_dir / "CWRCKA.ttf"
+        self.emoji_font_path = self.fonts_dir / "NotoColorEmoji.ttf"
+        self.temp_dir = Path(get_astrbot_temp_path())
         self.temp_dir.mkdir(parents=True, exist_ok=True)
         self._normalize_protect_ids()
 
